@@ -1,6 +1,6 @@
 {
-  "name": "Locgo — Offline Go Playground",
-  "short_name": "Locgo",
+  "name": "GopherDesk — Offline Go Playground",
+  "short_name": "GopherDesk",
   "description": "Run Go in Safari, fully offline, via the Yaegi interpreter compiled to WebAssembly.",
   "start_url": ".",
   "display": "standalone",

@@ -1,4 +1,4 @@
-// Locgo — Go playground running the Yaegi interpreter, compiled to js/wasm.
+// GopherDesk — Go playground running the Yaegi interpreter, compiled to js/wasm.
 package main
 
 import (
@@ -237,7 +237,7 @@ func firstErr(out string, err error) string {
 	return strings.TrimSpace(out)
 }
 
-// eval is the JS entry point: locgoEval({code}) -> {success, output}
+// eval is the JS entry point: gdEval({code}) -> {success, output}
 func eval(this js.Value, args []js.Value) interface{} {
 	code := ""
 	if len(args) > 0 {
@@ -262,7 +262,7 @@ func eval(this js.Value, args []js.Value) interface{} {
 	return map[string]interface{}{"success": ok, "output": out}
 }
 
-// reset is the JS entry point: locgoReset({}) — clears all REPL state.
+// reset is the JS entry point: gdReset({}) — clears all REPL state.
 func reset(this js.Value, args []js.Value) interface{} {
 	initREPL()
 	importedPkgs = map[string]bool{"fmt": true}
@@ -271,8 +271,8 @@ func reset(this js.Value, args []js.Value) interface{} {
 
 func main() {
 	initREPL()
-	js.Global().Set("locgoVersion", "v3")
-	js.Global().Set("locgoEval", js.FuncOf(eval))
-	js.Global().Set("locgoReset", js.FuncOf(reset))
+	js.Global().Set("gdVersion", "v4")
+	js.Global().Set("gdEval", js.FuncOf(eval))
+	js.Global().Set("gdReset", js.FuncOf(reset))
 	<-make(chan struct{})
 }

@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Locgo">
+<meta name="apple-mobile-web-app-title" content="GopherDesk">
 <link rel="manifest" href="manifest.json">
-<title>Locgo — Go in your browser</title>
+<title>GopherDesk — Go in your browser</title>
 <style>
   :root { color-scheme: dark; }
   * { box-sizing: border-box; }
@@ -50,7 +50,7 @@
 </head>
 <body>
 <header>
-  <h1>Locgo</h1>
+  <h1>GopherDesk</h1>
   <button id="run">Run ▶</button>
   <button id="reset" class="secondary">Reset</button>
   <span class="status" id="status">loading…</span>
@@ -61,7 +61,7 @@
 import "fmt"
 
 func main() {
-	fmt.Println("Hello from Locgo!")
+	fmt.Println("Hello from GopherDesk!")
 	for i := 1; i <= 3; i++ {
 		fmt.Println("count:", i)
 	}
@@ -79,10 +79,10 @@ let ready = false;
 async function boot() {
   if (!WebAssembly) { statusEl.textContent = 'no WebAssembly'; return; }
   const go = new Go();
-  const resp = await fetch('locgo.wasm');
+  const resp = await fetch('gopherdesk.wasm');
   const result = await WebAssembly.instantiateStreaming(resp, go.importObject);
   go.run(result.instance);
-  ready = typeof window.locgoEval === 'function';
+  ready = typeof window.gdEval === 'function';
   statusEl.textContent = ready ? 'ready — works offline once cached' : 'failed to load';
   runBtn.disabled = !ready;
 }
@@ -92,7 +92,7 @@ function run() {
   outputEl.textContent = 'running…';
   // Yield to the event loop so the UI updates before the (blocking) eval.
   setTimeout(() => {
-    const res = window.locgoEval({ code: editor.value });
+    const res = window.gdEval({ code: editor.value });
     const text = (res.output || '').trim() || '(no output)';
     outputEl.textContent = '';
     const span = document.createElement('span');
@@ -104,7 +104,7 @@ function run() {
 
 runBtn.addEventListener('click', run);
 document.getElementById('reset').addEventListener('click', () => {
-  window.locgoReset && window.locgoReset({});
+  window.gdReset && window.gdReset({});
   outputEl.textContent = 'interpreter reset — variables cleared';
 });
 editor.addEventListener('keydown', (e) => {

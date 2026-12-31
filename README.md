@@ -1,4 +1,4 @@
-# Locgo
+# GopherDesk
 
 Go in your browser — the [Yaegi](https://github.com/traefik/yaegi) Go interpreter
 compiled to WebAssembly, wrapped in a small PWA. Works offline in Safari on iPad
@@ -8,12 +8,12 @@ once it has loaded once.
 
 - `main.go` — Go program compiled to `GOOS=js GOARCH=wasm`. It embeds the Yaegi
   interpreter and exposes three functions to JavaScript:
-  - `locgoEval({code})` → `{success, output}` — run code
-  - `locgoReset({})` — wipe all interpreter state
-  - `locgoVersion` — build marker
+  - `gdEval({code})` → `{success, output}` — run code
+  - `gdReset({})` — wipe all interpreter state
+  - `gdVersion` — build marker
 - `index.html` — the editor UI (dark, single textarea, Run/Reset buttons).
 - `sw.js` — service worker that caches everything for offline use.
-- `locgo.wasm` — the built interpreter (~40 MB; caches once, then no network).
+- `gopherdesk.wasm` — the built interpreter (~40 MB; caches once, then no network).
 
 ### Execution model
 
@@ -35,7 +35,7 @@ once it has loaded once.
 ## Rebuilding the wasm
 
 ```sh
-GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o locgo.wasm .
+GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o gopherdesk.wasm .
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .
 ```
 

@@ -1,12 +1,12 @@
-// Locgo service worker — cache-first for offline use.
-const CACHE = 'locgo-v3';
+// GopherDesk service worker — cache-first for offline use.
+const CACHE = 'gopherdesk-v4';
 
 const ASSETS = [
   './',
   './index.html',
   './manifest.json',
   './wasm_exec.js',
-  './locgo.wasm',
+  './gopherdesk.wasm',
 ];
 
 self.addEventListener('install', (e) => {
