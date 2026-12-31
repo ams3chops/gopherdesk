@@ -1,0 +1,10 @@
+{
+  "name": "GopherDesk — Offline Go Playground",
+  "short_name": "GopherDesk",
+  "description": "Run Go in Safari, fully offline, via the Yaegi interpreter compiled to WebAssembly.",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#1e1e2e",
+  "theme_color": "#181825",
+  "icons": []
+}

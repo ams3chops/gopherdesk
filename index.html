@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="GopherDesk">
+<link rel="manifest" href="manifest.json">
+<title>GopherDesk — Go in your browser</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; height: 100dvh; display: flex; flex-direction: column;
+    background: #1e1e2e; color: #cdd6f4;
+    font-family: -apple-system, system-ui, sans-serif;
+  }
+  header {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px; background: #181825; border-bottom: 1px solid #313244;
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; }
+  header .status { font-size: 12px; color: #a6adc8; margin-left: auto; }
+  button {
+    background: #89b4fa; color: #11111b; border: 0; border-radius: 8px;
+    padding: 8px 16px; font-size: 14px; font-weight: 600; cursor: pointer;
+  }
+  button.secondary { background: #313244; color: #cdd6f4; }
+  button:disabled { opacity: 0.5; }
+  #editor {
+    flex: 1; width: 100%; border: 0; resize: none; outline: none;
+    background: #1e1e2e; color: #cdd6f4;
+    font: 14px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+    padding: 12px 14px; tab-size: 4;
+  }
+  #output {
+    height: 35%; min-height: 100px; overflow-y: auto; margin: 0;
+    background: #11111b; border-top: 1px solid #313244;
+    font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace;
+    padding: 12px 14px; white-space: pre-wrap; word-break: break-word;
+  }
+  #output .err { color: #f38ba8; }
+  .hint {
+    padding: 6px 14px; font-size: 11px; color: #6c7086;
+    background: #181825; border-bottom: 1px solid #313244;
+  }
+  .hint code { color: #a6adc8; }
+</style>
+</head>
+<body>
+<header>
+  <h1>GopherDesk</h1>
+  <button id="run">Run ▶</button>
+  <button id="reset" class="secondary">Reset</button>
+  <span class="status" id="status">loading…</span>
+</header>
+<div class="hint">snippets keep state between runs · <code>fmt</code> is pre-imported · full programs run fresh each time · Ctrl/Cmd+Enter to run</div>
+<textarea id="editor" spellcheck="false" autocapitalize="off" autocorrect="off">package main
+
+import "fmt"
+
+func main() {
+	fmt.Println("Hello from GopherDesk!")
+	for i := 1; i <= 3; i++ {
+		fmt.Println("count:", i)
+	}
+}
+</textarea>
+<pre id="output">Output appears here. Ctrl/Cmd+Enter to run.</pre>
+<script src="wasm_exec.js"></script>
+<script>
+const statusEl = document.getElementById('status');
+const outputEl = document.getElementById('output');
+const runBtn = document.getElementById('run');
+const editor = document.getElementById('editor');
+let ready = false;
+
+async function boot() {
+  if (!WebAssembly) { statusEl.textContent = 'no WebAssembly'; return; }
+  const go = new Go();
+  const resp = await fetch('gopherdesk.wasm');
+  const result = await WebAssembly.instantiateStreaming(resp, go.importObject);
+  go.run(result.instance);
+  ready = typeof window.gdEval === 'function';
+  statusEl.textContent = ready ? 'ready — works offline once cached' : 'failed to load';
+  runBtn.disabled = !ready;
+}
+
+function run() {
+  if (!ready) return;
+  outputEl.textContent = 'running…';
+  // Yield to the event loop so the UI updates before the (blocking) eval.
+  setTimeout(() => {
+    const res = window.gdEval({ code: editor.value });
+    const text = (res.output || '').trim() || '(no output)';
+    outputEl.textContent = '';
+    const span = document.createElement('span');
+    if (!res.success) span.className = 'err';
+    span.textContent = text;
+    outputEl.appendChild(span);
+  }, 30);
+}
+
+runBtn.addEventListener('click', run);
+document.getElementById('reset').addEventListener('click', () => {
+  window.gdReset && window.gdReset({});
+  outputEl.textContent = 'interpreter reset — variables cleared';
+});
+editor.addEventListener('keydown', (e) => {
+  if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); run(); }
+  // Tab inserts spaces instead of moving focus
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const s = editor.selectionStart, t = editor.selectionEnd;
+    editor.value = editor.value.slice(0, s) + '    ' + editor.value.slice(t);
+    editor.selectionStart = editor.selectionEnd = s + 4;
+  }
+});
+
+boot().catch(err => { statusEl.textContent = 'load error: ' + err; });
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js');
+}
+</script>
+</body>
+</html>
