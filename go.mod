@@ -1,4 +1,4 @@
-module locgo
+module gopherdesk
 
 go 1.26.4
 
