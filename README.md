@@ -35,7 +35,7 @@ once it has loaded once.
 ## Rebuilding the wasm
 
 ```sh
-GOOS=js GOARCH=wasm go build -ldflags="-s -w" -o gopherdesk.wasm .
+GOOS=js GOARCH=wasm go build -trimpath -ldflags="-s -w" -o gopherdesk.wasm .
 cp "$(go env GOROOT)/lib/wasm/wasm_exec.js" .
 ```
 
@@ -46,3 +46,10 @@ context** (HTTPS, or localhost). To get offline caching on an iPad, host it on
 anything with HTTPS (GitHub Pages, Cloudflare Pages, or your own server with a
 real cert). Over plain HTTP on a LAN address, the page still runs fine — it just
 won't cache for offline use.
+
+## License
+
+GopherDesk's own code is MIT licensed (see `LICENSE`). It bundles
+[Yaegi](https://github.com/traefik/yaegi) (Apache 2.0) and the Go standard
+library / `wasm_exec.js` (BSD 3-Clause) in the distributed wasm binary — see
+`THIRD-PARTY-LICENSES.md` for the full notices.
